@@ -18,3 +18,5 @@ __pycache__/
 
 # Temporary files
 *.log
+# Kết quả chạy thử
+results/quick/

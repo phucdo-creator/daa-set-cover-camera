@@ -1,0 +1,9 @@
+﻿instance,cost,is_optimal,nodes,runtime_s
+small_1,205,True,5333,0.04
+small_2,286,True,159902,1.5059
+small_3,356,True,3750565,37.323
+small_4,408,False,4528183,60.0
+medium_1,565,False,2737204,30.0002
+medium_2,727,False,1859834,30.0004
+medium_3,836,False,1420864,30.0004
+medium_4,1101,False,1762502,30.0031

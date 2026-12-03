@@ -2,7 +2,7 @@ import math
 import random
 import time
 from dataclasses import dataclass, field
-from typing import List, Set
+from typing import List, Optional, Set, Tuple
 from src.models.problem import Problem
 from src.models.solution import Solution
 
@@ -15,6 +15,7 @@ class SAResult:
     runtime_s: float
     iterations: int
     history: List[int] = field(default_factory=list)
+    trace: List[Tuple[int, int]] = field(default_factory=list)  # (số lần đánh giá, best)
 
     def to_solution(self, feasible: bool = True) -> Solution:
         """Chuyển sang đối tượng Solution chuẩn của nhóm."""
@@ -36,6 +37,7 @@ class SimulatedAnnealingSolver:
         alpha: float = 0.95,
         iters_per_temp: int = 50,
         seed: int = 42,
+        max_evaluations: Optional[int] = None,
     ):
         self.problem = problem
         self.t0 = t0
@@ -43,6 +45,7 @@ class SimulatedAnnealingSolver:
         self.alpha = alpha
         self.iters_per_temp = iters_per_temp
         self.rng = random.Random(seed)
+        self.max_evaluations = max_evaluations
 
     def _cost(self, cols: Set[int]) -> int:
         return sum(self.problem.costs[c] for c in cols)
@@ -115,9 +118,15 @@ class SimulatedAnnealingSolver:
         temp = self.t0
         total_iters = 0
         history: List[int] = [best_cost]
+        trace: List[Tuple[int, int]] = [(1, best_cost)]
+        budget = self.max_evaluations
 
-        while temp > self.t_min:
+        # Không có ngân sách: dừng khi temp <= t_min.
+        # Có ngân sách: chạy đủ số lần đánh giá, hết lịch nhiệt thì gia nhiệt lại từ nghiệm tốt nhất.
+        while (temp > self.t_min) if budget is None else (total_iters < budget):
             for _ in range(self.iters_per_temp):
+                if budget is not None and total_iters >= budget:
+                    break
                 total_iters += 1
                 neighbor_sol = self._generate_neighbor(current_sol)
                 neighbor_cost = self._cost(neighbor_sol)
@@ -130,10 +139,14 @@ class SimulatedAnnealingSolver:
                     if current_cost < best_cost:
                         best_sol = set(current_sol)
                         best_cost = current_cost
+                        trace.append((total_iters, best_cost))
 
                 history.append(best_cost)
 
             temp *= self.alpha
+            if budget is not None and temp <= self.t_min:
+                temp = self.t0
+                current_sol, current_cost = set(best_sol), best_cost
 
         runtime_s = time.perf_counter() - start_time
         return SAResult(
@@ -142,6 +155,7 @@ class SimulatedAnnealingSolver:
             runtime_s=runtime_s,
             iterations=total_iters,
             history=history,
+            trace=trace,
         )
 
 

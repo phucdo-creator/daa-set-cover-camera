@@ -1,0 +1,8 @@
+python: 3.13.18
+os: Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39
+cpu: x86_64
+seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+budgets: {'small': 10000, 'medium': 20000, 'large': 30000}
+SA: {'t0': 10.0, 't_min': 0.01, 'alpha': 0.9, 'iters_per_temp': 20}
+TS: {'tabu_tenure': 7, 'neighborhood': 'both', 'tenure_jitter': 3}
+GA: {'pop_size': 100, 'crossover_rate': 1.0, 'mutation_rate': 0.01, 'tournament_size': 3, 'elite_size': 2}

@@ -2,7 +2,7 @@ import random
 import statistics
 import time
 from dataclasses import dataclass, field
-from typing import Dict, Iterable, List, Optional, Sequence, Set
+from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 from src.algorithms.greedy import (
     ChvatalGreedySolver,
     build_cover_count,
@@ -28,6 +28,8 @@ class TSResult:
     iterations: int
     best_iter: int
     history: List[int] = field(default_factory=list)
+    evaluations: int = 0
+    trace: List[Tuple[int, int]] = field(default_factory=list)  # (số lần đánh giá, best)
 
     def to_solution(self, feasible: bool = True) -> Solution:
         """Chuyển sang đối tượng Solution chuẩn của nhóm."""
@@ -51,6 +53,7 @@ class TabuSearchSolver:
         tenure_jitter: int = 0,
         seed: int = 42,
         initial_sol: Optional[Iterable[int]] = None,
+        max_evaluations: Optional[int] = None,
     ):
         if neighborhood not in ("swap", "remove_repair", "both"):
             raise ValueError("neighborhood phải là 'swap', 'remove_repair', hoặc 'both'")
@@ -63,6 +66,7 @@ class TabuSearchSolver:
         self.tenure_jitter = tenure_jitter
         self.rng = random.Random(seed)
         self.initial_sol = list(initial_sol) if initial_sol is not None else None
+        self.max_evaluations = max_evaluations
 
     def _is_tabu(
         self,
@@ -125,14 +129,22 @@ class TabuSearchSolver:
         history: List[int] = [best_cost]
         no_improve = 0
         total_iters = 0
+        evaluations = 1
+        trace: List[Tuple[int, int]] = [(1, best_cost)]
 
         for it in range(1, self.max_iter + 1):
+            if self.max_evaluations is not None and evaluations >= self.max_evaluations:
+                break
             total_iters = it
             candidates = self._generate_candidate_moves(
                 current_sol, cover_count, tabu_add_until, it
             )
             if not candidates:
                 break
+            # Mỗi nghiệm lân cận được xét tính là 1 lần đánh giá (không vượt ngân sách)
+            if self.max_evaluations is not None:
+                candidates = candidates[: self.max_evaluations - evaluations]
+            evaluations += len(candidates)
 
             best_admissible: Optional[Move] = None
             best_admissible_key = (float("inf"), 0.0)
@@ -184,6 +196,7 @@ class TabuSearchSolver:
                 best_sol = set(current_sol)
                 best_iter = it
                 no_improve = 0
+                trace.append((evaluations, best_cost))
             else:
                 no_improve += 1
 
@@ -201,6 +214,8 @@ class TabuSearchSolver:
             iterations=total_iters,
             best_iter=best_iter,
             history=history,
+            evaluations=evaluations,
+            trace=trace,
         )
 
 
