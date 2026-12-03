@@ -1,0 +1,5 @@
+instance: small_4
+algorithm: GA
+seed: 1
+cost: 408
+cameras (1-based): 13 14 29 31 42 51 61 65 80 81 85 87 117
