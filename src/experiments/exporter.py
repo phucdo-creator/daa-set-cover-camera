@@ -1,5 +1,7 @@
+# Ghi nguồn: tệp này được viết với sự hỗ trợ của công cụ AI Claude (Anthropic).
 """Xuất CSV, file nghiệm và biểu đồ."""
 import csv
+import statistics
 from pathlib import Path
 from typing import Dict, List
 
@@ -20,13 +22,10 @@ def read_csv(path: Path) -> List[Dict]:
         return list(csv.DictReader(f))
 
 
-def write_solution(path: Path, instance: str, algorithm: str, seed, cost: int, selected: List[int]) -> None:
+def write_solution(path: Path, cost: int, selected: List[int]) -> None:
+    """Định dạng lời giải của đề: dòng 1 tổng chi phí, dòng 2 các vị trí được chọn (tăng dần, từ 1)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        f"instance: {instance}\nalgorithm: {algorithm}\nseed: {seed}\ncost: {cost}\n"
-        f"cameras (1-based): {' '.join(str(c + 1) for c in selected)}\n",
-        encoding="utf-8",
-    )
+    path.write_text(f"{cost}\n{' '.join(str(c + 1) for c in sorted(selected))}\n", encoding="utf-8")
 
 
 def _best_at(points: List[tuple], x: int):
@@ -59,28 +58,59 @@ def plot_results(out_dir: str = "results") -> List[Path]:
             (int(row["evaluations"]), int(row["cost"]))
         )
         budgets[inst] = int(row["budget"])
+    refs = {r["instance"]: float(r["reference"]) for r in summary}
+    styles = {"SA": ("tab:orange", "-"), "TS": ("tab:green", "--"), "GA": ("tab:blue", "-.")}
 
     for inst, by_algo in curves.items():
-        budget = budgets[inst]
+        budget, ref = budgets[inst], refs[inst]
         xs = sorted({max(1, round(budget * i / 200)) for i in range(201)})
         plt.figure(figsize=(8, 5))
         for algo, by_seed in sorted(by_algo.items()):
-            px, py = [], []
+            px, low, mid, high = [], [], [], []
             for x in xs:
                 values = [_best_at(points, x) for points in by_seed.values()]
                 if all(v is not None for v in values):
+                    gaps = [(v - ref) / ref * 100 for v in values]
+                    q1, q2, q3 = statistics.quantiles(gaps, n=4, method="inclusive")
                     px.append(x)
-                    py.append(sum(values) / len(values))
-            plt.step(px, py, where="post", label=algo)
-        plt.xlabel("Số nghiệm được đánh giá")
-        plt.ylabel("Chi phí tốt nhất (trung bình các seed)")
-        plt.title(f"Đường hội tụ - {inst}")
+                    low.append(q1)
+                    mid.append(q2)
+                    high.append(q3)
+            color, line = styles[algo]
+            plt.plot(px, mid, line, color=color, label=f"{algo} (trung vị)")
+            plt.fill_between(px, low, high, color=color, alpha=0.18)
+        plt.xlabel("Số lần đánh giá nghiệm")
+        plt.ylabel("Gap của nghiệm tốt nhất so với mốc (%)")
+        runs_per = len(next(iter(by_algo.values())))
+        plt.title(f"Hội tụ trên {inst} ({runs_per} lần chạy, dải 25%-75%)")
         plt.legend()
         plt.grid(alpha=0.3)
         path = fig_dir / f"convergence_{inst}.png"
         plt.savefig(path, dpi=150, bbox_inches="tight")
         plt.close()
         saved.append(path)
+
+    runs = read_csv(out / "raw" / "runs.csv")
+    names = list(curves)
+    columns = 3
+    lines = (len(names) + columns - 1) // columns
+    figure, axes = plt.subplots(lines, columns, figsize=(10, 2.3 * lines), squeeze=False)
+    for index, ax in enumerate(axes.flat):
+        if index >= len(names):
+            ax.axis("off")
+            continue
+        data = [[int(r["cost"]) for r in runs if r["instance"] == names[index] and r["algorithm"] == a]
+                for a in ("SA", "TS", "GA")]
+        ax.boxplot(data)
+        ax.set_xticks([1, 2, 3], ["SA", "TS", "GA"])
+        ax.set_title(names[index], fontsize=10)
+        ax.grid(axis="y", alpha=0.3)
+    figure.suptitle("Phân bố chi phí cuối cùng của các lần chạy")
+    figure.tight_layout()
+    path = fig_dir / "boxplot.png"
+    figure.savefig(path, dpi=150)
+    plt.close(figure)
+    saved.append(path)
 
     instances = list(dict.fromkeys(r["instance"] for r in summary))
     for column, label, filename, log in [

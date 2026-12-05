@@ -1,57 +1,94 @@
 # Đề tài 10: Weighted Set Cover - Đặt camera giám sát giao thông
 
-Chọn các vị trí camera (mỗi vị trí có chi phí) sao cho mọi nút giao thông đều được phủ
-và tổng chi phí nhỏ nhất.
-
-## Cài đặt (Windows, Python 3.13)
-
-    python -m venv .venv
-    .venv\Scripts\activate
-    pip install -r requirements.txt
-
-## Chạy
-
-| Việc | Lệnh |
-|---|---|
-| Demo trên ví dụ chuẩn (tối ưu = 16) | `python main.py solve` |
-| Giải một file bằng một thuật toán | `python main.py solve data/tusinh/medium_1.txt --algo ga --seed 1 --budget 20000` |
-| Sinh dữ liệu | `python main.py generate` |
-| Thực nghiệm chính + biểu đồ | `python main.py experiment` |
-| Độ nhạy tham số | `python main.py sensitivity --algo all` |
-| Vẽ lại biểu đồ | `python main.py plot` |
-| Chạy test | `python -m unittest discover -s tests` |
-
-Thêm `--quick` vào `experiment` hoặc `sensitivity` để chạy thử (lưu ở `results/quick`).
-
-## Thuật toán
-
-- Chính xác: Branch and Bound (có giảm cỡ dữ liệu).
-- Heuristic: Greedy Chvátal + xóa camera thừa.
-- Local Search: Swap, Remove + Repair; First / Best Improvement; delta evaluation.
-- Metaheuristic: Simulated Annealing, Tabu Search, Genetic Algorithm.
-- Validator độc lập kiểm tra mọi nghiệm trong thực nghiệm.
-
-## Định dạng dữ liệu (OR-Library)
-
-Dòng 1: `m n`. Dòng 2: `n` chi phí. Sau đó mỗi nút: số camera phủ nút và chỉ số camera (1-based).
-Chép file chuẩn (`.txt`) vào `data/chuan` để chạy cùng thực nghiệm.
-
-## Thiết kế thực nghiệm (cấu hình tại `src/utils/config.py`)
-
-- 12 instance tự sinh, 3 mức kích thước; 10 seed cho mỗi instance và mỗi metaheuristic.
-- Ngân sách chung: số nghiệm ứng viên được đánh giá (small 10000, medium 20000, large 30000).
-  Chi phí tính toán của một lần đánh giá khác nhau giữa các thuật toán nên báo cáo kèm Runtime.
-- Tabu Search khởi tạo từ nghiệm Greedy; SA và GA khởi tạo ngẫu nhiên có sửa nghiệm.
-- Gap so với nghiệm tối ưu nếu Branch and Bound chứng minh được, nếu không so với nghiệm tốt nhất đã biết.
-
-## Kết quả
-
-- `results/raw/`: `runs.csv`, `summary.csv`, `trace.csv`, `exact.csv`, `local_search.csv`, `sensitivity_*.csv`
-- `results/figures/`: đường hội tụ, Gap, Runtime
-- `results/solutions/`: nghiệm tốt nhất từng instance
+Môn: Phân tích thiết kế và giải thuật. Nhóm: NhomXX (điền số nhóm).
+Mã nguồn: https://github.com/phucdo-creator/daa-set-cover-camera
 
 ## Phân công
 
-- Thành viên 1: nền tảng dữ liệu, Exact Solver, SA (OR-Library Reader, Validator, Branch and Bound, SA).
-- Thành viên 2: GA và thực nghiệm (Genetic Algorithm, phân tích tham số, Experiment Runner, CSV và biểu đồ).
-- Thành viên 3: Greedy, Local Search, TS (Chvátal, xóa cột thừa, hai lân cận, delta evaluation, Tabu Search).
+| Thành viên | Nội dung | Đóng góp |
+|---|---|---|
+| TV1: [Họ tên - MSSV] | Nền tảng dữ liệu, OR-Library Reader, Validator, Branch and Bound, Simulated Annealing | [ ]% |
+| TV2: [Họ tên - MSSV] | Genetic Algorithm, phân tích tham số, Experiment Runner, CSV và biểu đồ | [ ]% |
+| TV3: [Họ tên - MSSV] | Greedy Chvátal, xóa cột thừa, hai lân cận, Delta Evaluation, Tabu Search | [ ]% |
+
+Khai báo công cụ AI: xem mục 15.4 của báo cáo và dòng "Ghi nguồn" ở đầu các tệp liên quan.
+
+## Môi trường
+
+- Python 3.13 (số liệu trong báo cáo: Python 3.13.18, Linux, Intel Xeon 2.30 GHz 2 nhân, RAM 7,8 GB).
+- Thư viện: thư viện chuẩn; `matplotlib` >= 3.8 để vẽ biểu đồ (số liệu dùng 3.11.2).
+
+## Cài đặt
+
+    pip install -r requirements.txt
+
+Mọi lệnh dưới đây chạy tại thư mục gốc (chứa `main.py`).
+
+## Chạy một thuật toán
+
+    python main.py solve <instance> --algo <greedy|ls|exact|sa|ts|ga|all> --seed <số> --budget <số lần đánh giá> --out <tệp.sol> --conv <tệp.csv> --time-limit <giây, cho exact>
+
+Ví dụ:
+
+    python main.py solve data/chuan/scp41.txt --algo sa --seed 1 --out scp41.sol --conv scp41.csv
+
+Kết quả mong đợi: chi phí 430, SOLUTION VALID (trùng dòng scp41, seed 1 trong `results/raw/SA.csv`).
+Nếu bỏ `--budget`, instance của bộ thực nghiệm tự lấy ngân sách đúng như thực nghiệm; tệp khác dùng 5000.
+
+## Chương trình kiểm tra lời giải
+
+    python kiemtra.py <tệp_vào> <tệp_lời_giải>
+    python kiemtra.py data/vidu/vidu.txt data/vidu/vidu.sol
+
+Tệp `.sol`: dòng 1 là tổng chi phí; dòng 2 là các vị trí được chọn (đánh số từ 1, tăng dần).
+Mã thoát: 0 hợp lệ; 1 không hợp lệ hoặc sai chi phí; 2 sai cú pháp lệnh.
+
+## Chạy lại toàn bộ thực nghiệm
+
+| Việc | Lệnh | Thời gian ước tính (máy ở trên) |
+|---|---|---|
+| Sinh dữ liệu tự sinh | `python main.py generate` | vài giây |
+| Thực nghiệm chính, tạo CSV, nghiệm, log, biểu đồ | `python main.py experiment` | khoảng 35-40 phút |
+| Giới hạn 10 phút của Branch and Bound | `python -m src.experiments.exact_limit` | khoảng 25-30 phút |
+| Độ nhạy tham số | `python main.py sensitivity --algo all` | khoảng 30 phút |
+| Chỉ vẽ lại biểu đồ | `python main.py plot` | dưới 1 phút |
+| Kiểm thử (23 ca) | `python -m unittest discover -s tests` | vài giây |
+
+Thêm `--quick` vào `experiment` hoặc `sensitivity` để chạy thử (lưu ở `results/quick`).
+`experiment` ghi đè các tệp trong `results/`.
+
+- Seed: 1, 2, ..., 10 cho mọi metaheuristic.
+- Ngân sách (số nghiệm ứng viên được đánh giá): small 10000, medium 20000, large 30000, chuẩn 30000.
+- Với cùng mã, seed và ngân sách, chi phí tái lập được; thời gian phụ thuộc máy.
+  Kết quả Branch and Bound bị hết giờ cũng phụ thuộc máy.
+
+## Tham số mặc định (cấu hình tại `src/utils/config.py`, trùng báo cáo)
+
+| Thuật toán | Tham số |
+|---|---|
+| SA | t0 = 10; t_min = 0.01; alpha = 0.9; iters_per_temp = 20 |
+| TS | tabu_tenure = 7; tenure_jitter = 3; neighborhood = both |
+| GA | pop_size = 100; crossover_rate = 1.0; mutation_rate = 0.01; tournament_size = 3; elite_size = 2; rcl_size = 3 |
+
+## Dữ liệu
+
+- `data/vidu/`: ví dụ nhỏ và lời giải tối ưu (16).
+- `data/chuan/`: scp41-scp44, scp51, scp52 của OR-Library; nguồn trong `LINKS.txt`.
+- `data/tusinh/`: 12 instance tự sinh (tham số và seed trong `config.py`).
+
+Định dạng: dòng đầu `m n`; tiếp theo n chi phí; với mỗi hàng: số cột phủ hàng đó rồi danh sách cột (đánh số từ 1).
+
+## Kết quả
+
+- `results/raw/`: `EXACT.csv, GREEDY.csv, HC_FI.csv, HC_BI.csv, SA.csv, TS.csv, GA.csv` (mỗi lần chạy một dòng),
+  `summary.csv, runs.csv, trace.csv, exact.csv, exact_limit.csv, local_search.csv, sensitivity_*.csv`
+- `results/conv/`: `<instance>_<thuật toán>_s<seed>_conv.csv` (cột `time_s,iter,evals,best`)
+- `results/solutions/`: nghiệm (EXACT, GREEDY và lần chạy tốt nhất của từng metaheuristic)
+- `results/figures/`: đường hội tụ (trung vị, dải 25-75%), biểu đồ hộp, Gap, thời gian
+
+## Kịch bản demo
+
+    python kiemtra.py data/vidu/vidu.txt data/vidu/vidu.sol
+    python main.py solve data/vidu/vidu.txt --algo exact
+    python main.py solve data/chuan/scp41.txt --algo sa --seed 1
+    python main.py solve data/chuan/scp41.txt --algo ga --seed 1

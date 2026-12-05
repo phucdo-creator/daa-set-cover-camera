@@ -1,5 +1,0 @@
-instance: medium_2
-algorithm: SA
-seed: 9
-cost: 644
-cameras (1-based): 41 76 81 92 99 117 119 159 182 196 222 238 248 293 305 306 308 310 315 318 330 360 361 377 388

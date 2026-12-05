@@ -1,3 +1,4 @@
+# Ghi nguồn: phần ngân sách đánh giá và log hội tụ được bổ sung với công cụ AI Claude (Anthropic).
 import math
 import random
 import time
@@ -28,6 +29,8 @@ class SAResult:
 
 class SimulatedAnnealingSolver:
     """Thuật toán Mô phỏng luyện kim (Simulated Annealing) cho bài toán Set Cover."""
+
+    on_improve = None  # hàm (time_s, iter, evals, best), được gọi mỗi khi có nghiệm tốt hơn
 
     def __init__(
         self,
@@ -119,6 +122,8 @@ class SimulatedAnnealingSolver:
         total_iters = 0
         history: List[int] = [best_cost]
         trace: List[Tuple[int, int]] = [(1, best_cost)]
+        if self.on_improve:
+            self.on_improve(time.perf_counter() - start_time, 0, 1, best_cost)
         budget = self.max_evaluations
 
         # Không có ngân sách: dừng khi temp <= t_min.
@@ -140,6 +145,8 @@ class SimulatedAnnealingSolver:
                         best_sol = set(current_sol)
                         best_cost = current_cost
                         trace.append((total_iters, best_cost))
+                        if self.on_improve:
+                            self.on_improve(time.perf_counter() - start_time, total_iters, total_iters, best_cost)
 
                 history.append(best_cost)
 

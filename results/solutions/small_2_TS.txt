@@ -1,5 +1,0 @@
-instance: small_2
-algorithm: TS
-seed: 1
-cost: 286
-cameras (1-based): 5 6 21 31 37 43 45 50 58 61 76

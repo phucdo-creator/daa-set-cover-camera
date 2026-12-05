@@ -1,3 +1,4 @@
+# Ghi nguồn: tệp này được viết với sự hỗ trợ của công cụ AI Claude (Anthropic).
 """Cấu hình thực nghiệm dùng chung cho cả nhóm."""
 
 # 10 seed độc lập, dùng giống nhau cho mọi metaheuristic
@@ -21,10 +22,13 @@ INSTANCE_SPECS = [
 
 # Ngân sách công bằng: số nghiệm ứng viên được đánh giá trong MỘT lần chạy,
 # giống nhau cho SA, TS và GA trên cùng một instance
-BUDGETS = {"small": 10000, "medium": 20000, "large": 30000}
+BUDGETS = {"small": 10000, "medium": 20000, "large": 30000, "chuan": 30000}
 
 # Giới hạn thời gian cho Branch and Bound (giây). None = không chạy
-EXACT_TIME_LIMIT = {"small": 60.0, "medium": 30.0, "large": None}
+EXACT_TIME_LIMIT = {"small": 60.0, "medium": 30.0, "large": None, "chuan": None}
+
+# Giá trị tối ưu đã công bố của bộ chuẩn OR-Library (xem data/chuan/LINKS.txt)
+OPTIMA = {"scp41": 429, "scp42": 512, "scp43": 516, "scp44": 494, "scp51": 253, "scp52": 302}
 
 SA_PARAMS = {"t0": 10.0, "t_min": 0.01, "alpha": 0.9, "iters_per_temp": 20}
 # TS giữ bộ ban đầu: bộ ghép từ độ nhạy (3 / remove_repair / 0) dễ lặp vòng trên instance khác

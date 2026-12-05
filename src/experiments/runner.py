@@ -1,4 +1,6 @@
+# Ghi nguồn: tệp này được viết với sự hỗ trợ của công cụ AI Claude (Anthropic).
 """Chạy thực nghiệm chính và phân tích độ nhạy tham số."""
+import csv
 import platform
 import statistics
 from pathlib import Path
@@ -21,20 +23,25 @@ from src.validation.validator import SolutionValidator
 METAHEURISTICS = ("SA", "TS", "GA")
 
 
-def run_metaheuristic(algorithm: str, problem: Problem, seed: int, budget: int, **overrides):
+def _solve(solver, on_improve):
+    solver.on_improve = on_improve
+    return solver.solve()
+
+
+def run_metaheuristic(algorithm: str, problem: Problem, seed: int, budget: int, on_improve=None, **overrides):
     """Giao diện chung: trả về (kết quả của solver, danh sách (số lần đánh giá, best))."""
     if algorithm == "SA":
         params = {**config.SA_PARAMS, "max_evaluations": budget, **overrides}
-        res = SimulatedAnnealingSolver(problem, seed=seed, **params).solve()
+        res = _solve(SimulatedAnnealingSolver(problem, seed=seed, **params), on_improve)
         return res, res.trace
     if algorithm == "TS":
         params = {**config.TS_PARAMS, "max_evaluations": budget,
                   "max_iter": 10**9, "max_no_improve": 0, **overrides}
-        res = TabuSearchSolver(problem, seed=seed, **params).solve()
+        res = _solve(TabuSearchSolver(problem, seed=seed, **params), on_improve)
         return res, res.trace
     if algorithm == "GA":
         params = {**config.GA_PARAMS, "max_evaluations": budget, **overrides}
-        res = GeneticAlgorithmSolver(problem, seed=seed, **params).solve()
+        res = _solve(GeneticAlgorithmSolver(problem, seed=seed, **params), on_improve)
         return res, list(zip(res.eval_history, res.history))
     raise ValueError(f"Thuật toán không hỗ trợ: {algorithm}")
 
@@ -54,16 +61,40 @@ def load_instances(quick: bool) -> List[tuple]:
     items = [(s[0], data_dir / f"{s[0]}.txt", s[5]) for s in config.INSTANCE_SPECS]
     # File OR-Library chép thêm vào data/chuan cũng được chạy
     for path in sorted(Path("data/chuan").glob("*.txt")):
-        items.append((path.stem, path, "large"))
+        if path.stem.upper() == "LINKS":
+            continue
+        items.append((path.stem, path, "chuan"))
     if quick:
         items = [i for i in items if i[0] in ("small_1", "medium_1", "large_1")]
     return [(name, ORLibraryReader.read(str(path)), level) for name, path, level in items]
 
 
+def params_text(algorithm: str) -> str:
+    params = {"SA": config.SA_PARAMS, "TS": config.TS_PARAMS, "GA": config.GA_PARAMS}.get(algorithm, {})
+    return ";".join(f"{k}={v}" for k, v in params.items())
+
+
+def raw_row(instance, n, algorithm, params, seed, run, cost, time_s, best_s, evaluations):
+    return {"instance": instance, "n": n, "algorithm": algorithm, "params": params, "seed": seed,
+            "run": run, "best_value": cost, "time_s": round(time_s, 6),
+            "time_to_best_s": round(best_s, 6), "evaluations": evaluations, "feasible": 1}
+
+
+def write_raw(folder: Path, rows: List[Dict]) -> None:
+    """results/raw/<THUẬT_TOÁN>.csv, mỗi dòng là một lần chạy."""
+    folder.mkdir(parents=True, exist_ok=True)
+    for algorithm in sorted({r["algorithm"] for r in rows}):
+        selected = [r for r in rows if r["algorithm"] == algorithm]
+        with (folder / f"{algorithm}.csv").open("w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(selected[0].keys()))
+            writer.writeheader()
+            writer.writerows(selected)
+
+
 def run_experiment(quick: bool = False, out_dir: str = None) -> str:
     out = Path(out_dir or ("results/quick" if quick else "results"))
     seeds = config.SEEDS[:2] if quick else config.SEEDS
-    runs, traces, refs, exact_rows, baselines = [], [], {}, [], []
+    runs, traces, refs, exact_rows, baselines, raw_rows = [], [], {}, [], [], []
 
     for name, problem, level in load_instances(quick):
         budget = 2000 if quick else config.BUDGETS[level]
@@ -75,12 +106,19 @@ def run_experiment(quick: bool = False, out_dir: str = None) -> str:
             exact = BranchAndBoundSolver(problem, time_limit=5.0 if quick else limit).solve()
             check(problem, exact)
             optimum = exact.best_cost if exact.is_optimal else None
+            raw_rows.append(raw_row(name, problem.n, "EXACT", f"time_limit={limit};optimal={exact.is_optimal}", 0, 1,
+                                    exact.best_cost, exact.runtime_s, exact.runtime_s, exact.nodes_visited))
+            write_solution(out / "solutions" / f"{name}_EXACT_s0.sol", exact.best_cost, exact.selected)
             exact_rows.append({"instance": name, "cost": exact.best_cost, "is_optimal": exact.is_optimal,
                                "nodes": exact.nodes_visited, "runtime_s": round(exact.runtime_s, 4)})
             print(f"  Exact : {exact.best_cost} ({'tối ưu' if exact.is_optimal else 'hết giờ'})", flush=True)
 
+        optimum = config.OPTIMA.get(name, optimum)
         greedy = ChvatalGreedySolver(problem).solve()
         check(problem, greedy)
+        raw_rows.append(raw_row(name, problem.n, "GREEDY", "prune=True", 0, 1, greedy.best_cost,
+                                greedy.runtime_s, greedy.runtime_s, 1))
+        write_solution(out / "solutions" / f"{name}_GREEDY_s0.sol", greedy.best_cost, greedy.selected)
         runs.append({"instance": name, "level": level, "algorithm": "Greedy", "seed": "",
                      "budget": "", "cost": greedy.best_cost, "runtime_s": greedy.runtime_s,
                      "selected": " ".join(str(c + 1) for c in greedy.selected)})
@@ -89,15 +127,26 @@ def run_experiment(quick: bool = False, out_dir: str = None) -> str:
             for nb in ("swap", "remove_repair", "both"):
                 ls = LocalSearchSolver(problem, strategy=strategy, neighborhood=nb).solve()
                 check(problem, ls)
+                label = "HC_FI" if strategy == "first" else "HC_BI"
+                raw_rows.append(raw_row(name, problem.n, label, f"neighborhood={nb}", 0, 1, ls.best_cost,
+                                        ls.runtime_s, ls.runtime_s, ls.iterations))
                 baselines.append({"instance": name, "strategy": strategy, "neighborhood": nb,
                                   "initial_cost": ls.initial_cost, "cost": ls.best_cost,
                                   "improvements": ls.improvements, "runtime_s": round(ls.runtime_s, 5)})
 
         for algorithm in METAHEURISTICS:
             best_run = None
-            for seed in seeds:
-                res, trace = run_metaheuristic(algorithm, problem, seed, budget)
+            for number, seed in enumerate(seeds, 1):
+                log = []
+                res, trace = run_metaheuristic(algorithm, problem, seed, budget,
+                                               on_improve=lambda *row: log.append(row))
                 check(problem, res)
+                conv = out / "conv" / f"{name}_{algorithm}_s{seed}_conv.csv"
+                conv.parent.mkdir(parents=True, exist_ok=True)
+                conv.write_text("time_s,iter,evals,best\n" + "".join(
+                    f"{t:.6f},{i},{e},{b}\n" for t, i, e, b in log), encoding="utf-8")
+                raw_rows.append(raw_row(name, problem.n, algorithm, params_text(algorithm), seed, number,
+                                        res.best_cost, res.runtime_s, log[-1][0], budget))
                 runs.append({"instance": name, "level": level, "algorithm": algorithm, "seed": seed,
                              "budget": budget, "cost": res.best_cost, "runtime_s": res.runtime_s,
                              "selected": " ".join(str(c + 1) for c in res.selected)})
@@ -111,8 +160,8 @@ def run_experiment(quick: bool = False, out_dir: str = None) -> str:
                     best_run = (seed, res)
             costs = [r["cost"] for r in runs if r["instance"] == name and r["algorithm"] == algorithm]
             print(f"  {algorithm:6s}: best={min(costs)} avg={statistics.mean(costs):.1f}", flush=True)
-            write_solution(out / "solutions" / f"{name}_{algorithm}.txt", name, algorithm,
-                           best_run[0], best_run[1].best_cost, best_run[1].selected)
+            write_solution(out / "solutions" / f"{name}_{algorithm}_s{best_run[0]}.sol",
+                           best_run[1].best_cost, best_run[1].selected)
 
         # Mốc tính Gap: nghiệm tối ưu nếu chứng minh được, nếu không là nghiệm tốt nhất đã biết
         known = min(r["cost"] for r in runs if r["instance"] == name)
@@ -129,6 +178,7 @@ def run_experiment(quick: bool = False, out_dir: str = None) -> str:
         write_csv(raw / "trace.csv", traces)
         write_csv(raw / "exact.csv", exact_rows)
         write_csv(raw / "local_search.csv", baselines)
+        write_raw(raw, raw_rows)
 
     (out / "raw" / "environment.txt").write_text(
         f"python: {platform.python_version()}\nos: {platform.platform()}\ncpu: {platform.processor()}\n"

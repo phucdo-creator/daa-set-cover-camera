@@ -1,5 +1,0 @@
-instance: small_1
-algorithm: SA
-seed: 1
-cost: 205
-cameras (1-based): 4 5 11 13 18 19 20 22 45 56 58

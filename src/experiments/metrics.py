@@ -1,3 +1,4 @@
+# Ghi nguồn: tệp này được viết với sự hỗ trợ của công cụ AI Claude (Anthropic).
 """Tính các chỉ số đánh giá từ kết quả nhiều lần chạy."""
 import statistics
 from typing import Dict, List
@@ -29,6 +30,7 @@ def summarize(runs: List[Dict], references: Dict[str, Dict]) -> List[Dict]:
             "reference_type": ref["reference_type"],
             "gap_best_pct": round(gap_percent(min(costs), ref["reference"]), 3),
             "gap_avg_pct": round(gap_percent(statistics.mean(costs), ref["reference"]), 3),
+            "hit_reference": sum(c <= ref["reference"] for c in costs),
             "avg_runtime_s": round(statistics.mean(r["runtime_s"] for r in items), 4),
         })
     return rows

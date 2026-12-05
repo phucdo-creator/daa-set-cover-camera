@@ -1,3 +1,4 @@
+# Ghi nguồn: tệp này được viết với sự hỗ trợ của công cụ AI Claude (Anthropic).
 """Sinh dữ liệu Weighted Set Cover (đặt camera giao thông) theo định dạng OR-Library."""
 import random
 from pathlib import Path
