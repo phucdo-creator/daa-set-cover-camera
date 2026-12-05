@@ -7,9 +7,9 @@ Mã nguồn: https://github.com/phucdo-creator/daa-set-cover-camera
 
 | Thành viên | Nội dung | Đóng góp |
 |---|---|---|
-| TV1: [Họ tên - MSSV] | Nền tảng dữ liệu, OR-Library Reader, Validator, Branch and Bound, Simulated Annealing | [ ]% |
-| TV2: [Họ tên - MSSV] | Genetic Algorithm, phân tích tham số, Experiment Runner, CSV và biểu đồ | [ ]% |
-| TV3: [Họ tên - MSSV] | Greedy Chvátal, xóa cột thừa, hai lân cận, Delta Evaluation, Tabu Search | [ ]% |
+| TV1: Lê Nguyễn Anh Vũ | Nền tảng dữ liệu, OR-Library Reader, Validator, Branch and Bound, Simulated Annealing | [ ]% |
+| TV2: Đỗ Thành Phúc | Genetic Algorithm, phân tích tham số, Experiment Runner, CSV và biểu đồ | [ ]% |
+| TV3: Trương Tùng Hưng | Greedy Chvátal, xóa cột thừa, hai lân cận, Delta Evaluation, Tabu Search | [ ]% |
 
 Khai báo công cụ AI: xem mục 15.4 của báo cáo và dòng "Ghi nguồn" ở đầu các tệp liên quan.
 

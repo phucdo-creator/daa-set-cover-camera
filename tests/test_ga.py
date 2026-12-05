@@ -1,3 +1,4 @@
+# Phụ trách: Đỗ Thành Phúc (Thành viên 2).
 # Ghi nguồn: tệp này được viết với sự hỗ trợ của công cụ AI Claude (Anthropic).
 import unittest
 from src.algorithms.genetic_algorithm import GeneticAlgorithmSolver
