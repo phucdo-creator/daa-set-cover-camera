@@ -1,3 +1,4 @@
+# Ghi nguồn: phần ngân sách đánh giá và log hội tụ được bổ sung với công cụ AI Claude (Anthropic).
 import random
 import statistics
 import time
@@ -42,6 +43,8 @@ class TSResult:
 
 class TabuSearchSolver:
     """Thuật toán Tìm kiếm Tabu (Tabu Search) với Delta Evaluation bằng cover_count."""
+
+    on_improve = None  # hàm (time_s, iter, evals, best), được gọi mỗi khi có nghiệm tốt hơn
 
     def __init__(
         self,
@@ -131,6 +134,8 @@ class TabuSearchSolver:
         total_iters = 0
         evaluations = 1
         trace: List[Tuple[int, int]] = [(1, best_cost)]
+        if self.on_improve:
+            self.on_improve(time.perf_counter() - start_time, 0, 1, best_cost)
 
         for it in range(1, self.max_iter + 1):
             if self.max_evaluations is not None and evaluations >= self.max_evaluations:
@@ -197,6 +202,8 @@ class TabuSearchSolver:
                 best_iter = it
                 no_improve = 0
                 trace.append((evaluations, best_cost))
+                if self.on_improve:
+                    self.on_improve(time.perf_counter() - start_time, it, evaluations, best_cost)
             else:
                 no_improve += 1
 

@@ -1,0 +1,6 @@
+Bộ chuẩn OR-Library (J. E. Beasley), Set Covering: scp41-scp44, scp51, scp52
+Trang gốc: https://people.brunel.ac.uk/~mastjjb/jeb/orlib/scpinfo.html
+Các tệp trong thư mục này được lấy từ bản sao công khai https://github.com/rocuri/scpxx (thư mục instances),
+đã đối chiếu trùng khớp từng số với https://github.com/caerbannogwhite/scpsol (thư mục data).
+Giá trị tối ưu dùng để tính Gap: scp41=429, scp42=512, scp43=516, scp44=494, scp51=253, scp52=302
+(scp41=429 theo đề bài; các giá trị còn lại theo bảng kết quả của kho caerbannogwhite/scpsol).

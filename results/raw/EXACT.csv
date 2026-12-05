@@ -1,0 +1,9 @@
+instance,n,algorithm,params,seed,run,best_value,time_s,time_to_best_s,evaluations,feasible
+small_1,60,EXACT,time_limit=60.0;optimal=True,0,1,205,0.039757,0.039757,5333,1
+small_2,80,EXACT,time_limit=60.0;optimal=True,0,1,286,1.529324,1.529324,159902,1
+small_3,100,EXACT,time_limit=60.0;optimal=True,0,1,356,38.011746,38.011746,3750565,1
+small_4,120,EXACT,time_limit=60.0;optimal=False,0,1,408,60.000038,60.000038,4528130,1
+medium_1,300,EXACT,time_limit=30.0;optimal=False,0,1,565,30.000164,30.000164,2486806,1
+medium_2,400,EXACT,time_limit=30.0;optimal=False,0,1,727,30.000319,30.000319,1840490,1
+medium_3,500,EXACT,time_limit=30.0;optimal=False,0,1,836,30.000348,30.000348,1363335,1
+medium_4,600,EXACT,time_limit=30.0;optimal=False,0,1,1101,30.000648,30.000648,1713683,1

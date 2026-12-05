@@ -1,3 +1,4 @@
+# Ghi nguồn: tệp này được viết với sự hỗ trợ của công cụ AI Claude (Anthropic).
 import random
 import time
 from dataclasses import dataclass, field
@@ -43,6 +44,8 @@ class GeneticAlgorithmSolver:
     - Giữ lại cá thể tốt nhất: elitism
     Fitness = tổng chi phí (càng nhỏ càng tốt). Mọi cá thể đều khả thi sau khi sửa.
     """
+
+    on_improve = None  # hàm (time_s, iter, evals, best), được gọi mỗi khi có nghiệm tốt hơn
 
     def __init__(
         self,
@@ -147,6 +150,8 @@ class GeneticAlgorithmSolver:
         history = [best_cost]
         eval_history = [evaluations]
         generations = 0
+        if self.on_improve:
+            self.on_improve(time.perf_counter() - start_time, 0, evaluations, best_cost)
 
         while evaluations < self.max_evaluations and not out_of_time():
             order = sorted(range(len(population)), key=lambda i: fitness[i])
@@ -170,6 +175,8 @@ class GeneticAlgorithmSolver:
                     best_cost = cost
                     best_chrom = list(child)
                     best_evaluation = evaluations
+                    if self.on_improve:
+                        self.on_improve(time.perf_counter() - start_time, generations + 1, evaluations, best_cost)
 
             population, fitness = new_population, new_fitness
             generations += 1

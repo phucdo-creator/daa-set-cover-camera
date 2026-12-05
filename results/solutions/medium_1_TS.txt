@@ -1,5 +1,0 @@
-instance: medium_1
-algorithm: TS
-seed: 1
-cost: 526
-cameras (1-based): 30 36 69 70 74 76 85 94 123 166 185 197 209 233 240 250 253 262 277 280 290 294

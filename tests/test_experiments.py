@@ -1,3 +1,4 @@
+# Ghi nguồn: tệp này được viết với sự hỗ trợ của công cụ AI Claude (Anthropic).
 import tempfile
 import unittest
 from pathlib import Path
@@ -34,6 +35,26 @@ class TestExperiments(unittest.TestCase):
         runs = [{"instance": "x", "algorithm": "GA", "cost": c, "runtime_s": 1.0} for c in (10, 12)]
         row = summarize(runs, {"x": {"reference": 10, "reference_type": "optimal"}})[0]
         self.assertEqual((row["best"], row["average"], row["gap_avg_pct"]), (10, 11, 10.0))
+
+    def test_solution_file_and_checker(self):
+        import subprocess, sys
+        from src.experiments.exporter import write_solution
+        with tempfile.TemporaryDirectory() as d:
+            good, bad = Path(d) / "a.sol", Path(d) / "b.sol"
+            write_solution(good, 16, [0, 1, 3])
+            bad.write_text("12\n1 4\n", encoding="utf-8")
+            for path, code in ((good, 0), (bad, 1)):
+                run = subprocess.run([sys.executable, "kiemtra.py", "data/vidu/vidu.txt", str(path)],
+                                     capture_output=True)
+                self.assertEqual(run.returncode, code)
+
+    def test_callback_does_not_change_result(self):
+        for algo in METAHEURISTICS:
+            log = []
+            a, _ = run_metaheuristic(algo, self.problem, 5, 600, on_improve=lambda *r: log.append(r))
+            b, _ = run_metaheuristic(algo, self.problem, 5, 600)
+            self.assertEqual(a.selected, b.selected)
+            self.assertEqual(log[-1][3], a.best_cost)
 
 
 if __name__ == "__main__":
