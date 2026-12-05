@@ -1,3 +1,4 @@
+# Phụ trách: Đỗ Thành Phúc (Thành viên 2).
 # Ghi nguồn: tệp này được viết với sự hỗ trợ của công cụ AI Claude (Anthropic).
 """Đo kích thước lớn nhất Branch and Bound giải tối ưu được trong 10 phút.
 Chạy: python -m src.experiments.exact_limit"""
