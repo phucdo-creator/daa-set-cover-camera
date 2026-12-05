@@ -1,15 +1,15 @@
 # Đề tài 10: Weighted Set Cover - Đặt camera giám sát giao thông
 
-Môn: Phân tích thiết kế và giải thuật. Nhóm: NhomXX (điền số nhóm).
+Môn: Phân tích thiết kế và giải thuật. Nhóm: Nhom7git checkout -b cap-nhat-cuoi.
 Mã nguồn: https://github.com/phucdo-creator/daa-set-cover-camera
 
 ## Phân công
 
 | Thành viên | Nội dung | Đóng góp |
 |---|---|---|
-| TV1: Lê Nguyễn Anh Vũ | Nền tảng dữ liệu, OR-Library Reader, Validator, Branch and Bound, Simulated Annealing | [ ]% |
-| TV2: Đỗ Thành Phúc | Genetic Algorithm, phân tích tham số, Experiment Runner, CSV và biểu đồ | [ ]% |
-| TV3: Trương Tùng Hưng | Greedy Chvátal, xóa cột thừa, hai lân cận, Delta Evaluation, Tabu Search | [ ]% |
+| TV1: Lê Nguyễn Anh Vũ | Nền tảng dữ liệu, OR-Library Reader, Validator, Branch and Bound, Simulated Annealing | [100]% |
+| TV2: Đỗ Thành Phúc | Genetic Algorithm, phân tích tham số, Experiment Runner, CSV và biểu đồ | [100]% |
+| TV3: Trương Tùng Hưng | Greedy Chvátal, xóa cột thừa, hai lân cận, Delta Evaluation, Tabu Search | [100]% |
 
 Khai báo công cụ AI: xem mục 15.4 của báo cáo và dòng "Ghi nguồn" ở đầu các tệp liên quan.
 
