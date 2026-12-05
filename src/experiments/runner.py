@@ -176,7 +176,7 @@ def run_experiment(quick: bool = False, out_dir: str = None) -> str:
         write_csv(raw / "runs.csv", done)
         write_csv(raw / "summary.csv", summarize(done, refs))
         write_csv(raw / "trace.csv", traces)
-        write_csv(raw / "exact.csv", exact_rows)
+        write_csv(raw / "exact_summary.csv", exact_rows)
         write_csv(raw / "local_search.csv", baselines)
         write_raw(raw, raw_rows)
 

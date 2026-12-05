@@ -81,7 +81,7 @@ Thêm `--quick` vào `experiment` hoặc `sensitivity` để chạy thử (lưu 
 ## Kết quả
 
 - `results/raw/`: `EXACT.csv, GREEDY.csv, HC_FI.csv, HC_BI.csv, SA.csv, TS.csv, GA.csv` (mỗi lần chạy một dòng),
-  `summary.csv, runs.csv, trace.csv, exact.csv, exact_limit.csv, local_search.csv, sensitivity_*.csv`
+  `summary.csv, runs.csv, trace.csv, exact_summary.csv, exact_limit.csv, local_search.csv, sensitivity_*.csv`
 - `results/conv/`: `<instance>_<thuật toán>_s<seed>_conv.csv` (cột `time_s,iter,evals,best`)
 - `results/solutions/`: nghiệm (EXACT, GREEDY và lần chạy tốt nhất của từng metaheuristic)
 - `results/figures/`: đường hội tụ (trung vị, dải 25-75%), biểu đồ hộp, Gap, thời gian
